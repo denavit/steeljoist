@@ -53,6 +53,10 @@ class Joist:
         self.uniform_load           = attrs.get('uniform_load', 0)
         self.lateral_pressure       = attrs.get('lateral_pressure', 0)
         self.axial_load               = attrs.get('axial_load', 0)     # Tension (+), applied at right support
+        self.left_triangular_load   = attrs.get('left_triangular_load', 0) # Peak at left support
+        self.left_triangular_load_width = attrs.get('left_triangular_load_width', 0)
+        self.right_triangular_load  = attrs.get('right_triangular_load', 0) # Peak at right support
+        self.right_triangular_load_width = attrs.get('right_triangular_load_width', 0)
         
         # Analysis Options
         self.neglect_self_weight    = attrs.get('neglect_self_weight', True)
@@ -453,10 +457,10 @@ class Joist:
         for i in range(self._number_of_top_chord_joints-1):
             
             # Determine number of elements in panel
+            panel_length = tc_x_coords[i+1] - tc_x_coords[i]
             if self.maximum_top_chord_element_length == None or self.maximum_top_chord_element_length == 0:
                 num_elements = 1
             else:
-                panel_length = tc_x_coords[i+1] - tc_x_coords[i]
                 num_elements = ceil(panel_length/self.maximum_top_chord_element_length)
             
             # Define elements (and added nodes if necessary)
@@ -470,7 +474,15 @@ class Joist:
                     j_node = len(node_info)
                 
                 elem_info.append([i_node, j_node, section_index, 1, 0, 0, 0, 0, 0, inf, inf, inf, inf, inf, inf, inf, inf])
-                uniload_info.append([0, -self.uniform_load, lateral_load])    
+                x_m = tc_x_coords[i] + (j+0.5)/num_elements*panel_length
+                w = self.uniform_load
+                d_left = x_m - self.support_location
+                if 0 <= d_left < self.left_triangular_load_width:
+                    w += self.left_triangular_load*(1 - d_left/self.left_triangular_load_width)
+                d_right = (self.span - self.support_location) - x_m
+                if 0 <= d_right < self.right_triangular_load_width:
+                    w += self.right_triangular_load*(1 - d_right/self.right_triangular_load_width)
+                uniload_info.append([0, -w, lateral_load])    
                 
                 i_node = j_node                
         
