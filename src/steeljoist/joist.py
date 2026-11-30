@@ -418,6 +418,25 @@ class Joist:
             sect_info.append(section.MASTAN2_sect_info())
             sect_name.append(name)
 
+        # Material Information
+        mat_info = [[self.E, self.v, self.top_chord_Fy, self.unit_weight],
+                    [self.E, self.v, self.bottom_chord_Fy, self.unit_weight],
+                    [self.E, self.v, self.web_Fy, self.unit_weight]]
+        
+        if self.neglect_self_weight: 
+            # Set unit weight to zero
+            for mat in mat_info:
+                mat[3] = 0
+        
+        mat_name = ['top_chord_' + self.material_name, 
+                    'bottom_chord_' + self.material_name, 
+                    'web_' + self.material_name]
+        
+        if self.support_at_seat:
+            #Zero-weight material for the rigid seat links
+            mat_info.append([self.E, self.v, inf, 0])
+            mat_name.append('rigid')
+
         # Initilize Element and Uniform Load Arrays
         elem_info = []
         uniload_info = []
@@ -553,7 +572,7 @@ class Joist:
                 x = self._joint_coords[joint-1][0]
                 node_info.append([x, y_seat, 0])
                 seat_node = len(node_info)
-                elem_info.append([joint, seat_node, section_index, 4, 0, 0, 0, 0, 0, inf, inf, inf, inf, inf, inf, inf, inf])
+                elem_info.append([joint, seat_node, section_index, len(mat_info), 0, 0, 0, 0, 0, inf, inf, inf, inf, inf, inf, inf, inf])
                 uniload_info.append([0, 0, 0])
             left_support_node = len(node_info) - 1
             right_support_node = len(node_info)
@@ -568,25 +587,6 @@ class Joist:
         # Nodal Loads
         nload_info = np.zeros([num_nodes,6])
         nload_info[right_support_node-1][0] = self.axial_load   
-        
-        # Material Information
-        mat_info = [[self.E, self.v, self.top_chord_Fy, self.unit_weight],
-                    [self.E, self.v, self.bottom_chord_Fy, self.unit_weight],
-                    [self.E, self.v, self.web_Fy, self.unit_weight]]
-        
-        if self.neglect_self_weight: 
-            # Set unit weight to zero
-            for mat in mat_info:
-                mat[3] = 0
-        
-        mat_name = ['top_chord_' + self.material_name, 
-                    'bottom_chord_' + self.material_name, 
-                    'web_' + self.material_name]
-        
-        if self.support_at_seat:
-            #Zero-weight material for the rigid seat links
-            mat_info.append([self.E, self.v, inf, 0])
-            mat_name.append('rigid')
 
         # Save Joist     
         if model_title is None:
