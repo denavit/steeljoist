@@ -465,6 +465,7 @@ class Joist:
         if self.support_at_seat:
             #Zero-weight material for the rigid seat links
             mat_info.append([self.E, self.v, inf, 0])
+            rigid_mat_index = len(mat_info)
             mat_name.append('rigid')
 
         # Initilize Element and Uniform Load Arrays
@@ -610,7 +611,7 @@ class Joist:
                 x = self._joint_coords[joint-1][0]
                 node_info.append([x, y_seat, 0])
                 seat_node = len(node_info)
-                elem_info.append([joint, seat_node, section_index, len(mat_info), 0, 0, 0, 0, 0, inf, inf, inf, inf, inf, inf, inf, inf])
+                elem_info.append([joint, seat_node, section_index, rigid_mat_index, 0, 0, 0, 0, 0, inf, inf, inf, inf, inf, inf, inf, inf])
                 uniload_info.append([0, 0, 0])
             left_support_node = len(node_info) - 1
             right_support_node = len(node_info)
