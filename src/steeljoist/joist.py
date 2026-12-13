@@ -24,8 +24,8 @@ class Joist:
         self.top_chord_extension_length_left = attrs.get('top_chord_extension_length_left', 0)
         self.top_chord_extension_length_right = attrs.get('top_chord_extension_length_right', 0)
         self.seat_depth = attrs.get('seat_depth', None)
-        self.top_chord_delta_0 = attrs.get('top_chord_delta_0', None)
-        self.bottom_chord_delta_0 = attrs.get('bottom_chord_delta_0', None)
+        self.top_chord_delta_0 = attrs.get('top_chord_delta_0', 0)
+        self.bottom_chord_delta_0 = attrs.get('bottom_chord_delta_0', 0)
         
         # Member information
         self.sections               = attrs['sections']  # Dictionary of sections
@@ -631,9 +631,7 @@ class Joist:
 
         # Initial Geometric Imperfections
         # x is measured from the left support; L is the distance between supports
-        if self.top_chord_delta_0 is not None or self.bottom_chord_delta_0 is not None:
-            if self.top_chord_delta_0 is None or self.bottom_chord_delta_0 is None:
-                raise ValueError('top_chord_delta_0 and bottom_chord_delta_0 must both be defined')
+        if self.top_chord_delta_0 != 0 or self.bottom_chord_delta_0 != 0:
             x_left = node_info[left_support_node-1][0]
             x_right = node_info[right_support_node-1][0]
             L = x_right - x_left
