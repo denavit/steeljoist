@@ -3,6 +3,7 @@ from .parse_designations import parse_sji_joist_designation
 from .bridging_rows import required_bridging_rows
 from .members import Round, HotRolledDoubleAngle, HotRolledCrimpedAngle, ColdFormedAngle, ColdFormedDoubleAngle, ColdFormedChannel
 from .joist import Joist
+from .serialization import save_json, load_json
 
 # Aliases for backward compatibility
 JoistRound = Round
