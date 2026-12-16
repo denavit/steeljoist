@@ -220,6 +220,7 @@ class ColdFormedAngle:
     t: float
     ri: float
     
+    ro: Optional[float] = None
     A: Optional[float] = None
     x_bar: Optional[float] = None
     y_bar: Optional[float] = None
@@ -239,8 +240,8 @@ class ColdFormedAngle:
     num_facets: Optional[int] = None
 
     def __post_init__(self):
-        object.__setattr__(self, "ro", self.ri+self.t)
-        
+        if self.ro is None:
+            object.__setattr__(self, "ro", self.ri+self.t)
         if self.num_facets is None:
             object.__setattr__(self, "num_facets", 20)
         
@@ -320,6 +321,7 @@ class ColdFormedDoubleAngle:
     ri: float
     s: float
     
+    ro: Optional[float] = None
     A: Optional[float] = None
     y_bar: Optional[float] = None
     Ix: Optional[float] = None
@@ -339,12 +341,13 @@ class ColdFormedDoubleAngle:
 
 
     def __post_init__(self):
-        object.__setattr__(self, "ro", self.ri+self.t)
-        
+        if self.ro is None:
+            object.__setattr__(self, "ro", self.ri+self.t)
         if self.num_facets is None:
             object.__setattr__(self, "num_facets", 20)
         
-        single_angle = ColdFormedAngle(self.b, self.t, self.ri)
+        single_angle = ColdFormedAngle(self.b, self.t, self.ri, ro=self.ro, num_facets=self.num_facets)
+        
         if self.A is None:
             object.__setattr__(self, "A", 2*single_angle.A)
         if self.y_bar is None:
@@ -389,6 +392,7 @@ class ColdFormedChannel:
     t: float
     ri: float
     
+    ro: Optional[float] = None
     A: Optional[float] = None
     Ix: Optional[float] = None
     Iy: Optional[float] = None
@@ -404,8 +408,8 @@ class ColdFormedChannel:
     num_facets: Optional[int] = None
 
     def __post_init__(self):
-        object.__setattr__(self, "ro", self.ri+self.t)
-        
+        if self.ro is None:
+            object.__setattr__(self, "ro", self.ri+self.t)       
         if self.num_facets is None:
             object.__setattr__(self, "num_facets", 20)
 
