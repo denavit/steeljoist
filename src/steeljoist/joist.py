@@ -640,6 +640,26 @@ class Joist:
                 y = node[1]
                 delta_0 = self.top_chord_delta_0 - (y/de)*(self.bottom_chord_delta_0 - self.top_chord_delta_0)
                 node[2] = delta_0*sin(pi*x/L)   
+            # Adjust beta for elements that are no longer treated as vertical
+            # Assumes the joist without imperfections is in the x-y plane
+            for elem in elem_info:
+                node_i = node_info[int(elem[0])-1]
+                node_j = node_info[int(elem[1])-1]
+                dx = node_j[0] - node_i[0]
+                dy = node_j[1] - node_i[1]
+                dz = node_j[2] - node_i[2]
+                was_vertical = abs(dy)/np.sqrt(dx**2 + dy**2) >= 0.9999
+                x_dir = np.array([dx, dy, dz])/np.sqrt(dx**2 + dy**2 + dz**2)
+                is_vertical = abs(x_dir[1]) >=0.9999
+                if was_vertical and not is_vertical:
+                    z_old = np.cross(x_dir, [-1.0, 0.0, 0.0])
+                    z_old = z_old/np.linalg.norm(z_old)
+                    y_old = np.cross(z_old, x_dir)
+                    y_target = y_old*np.cos(elem[4]) + z_old*np.sin(elem[4])
+                    z_new = np.cross(x_dir, [0.0, 1.0, 0.0])
+                    z_new = z_new/np.linalg.norm(z_new)
+                    y_new = np.cross(z_new, x_dir)
+                    elem[4] = np.arctan2(np.dot(y_target, z_new), np.dot(y_target, y_new))
 
         # Save Joist     
         if model_title is None:
