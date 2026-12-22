@@ -326,7 +326,6 @@ class ColdFormedDoubleAngle:
     y_bar: Optional[float] = None
     Ix: Optional[float] = None
     Iy: Optional[float] = None
-    Iz: Optional[float] = None
     J: Optional[float] = None
     Cw: Optional[float] = None
     Zx: Optional[float] = None
@@ -361,9 +360,9 @@ class ColdFormedDoubleAngle:
         if self.Cw is None:
             object.__setattr__(self, "Cw", 2*single_angle.Cw)
         if self.Zx is None:
-            object.__setattr__(self, "Zx", inf) # @todo - determine real value.
+            object.__setattr__(self, "Zx", 2*single_angle.Zx)
         if self.Zy is None:
-            object.__setattr__(self, "Zy", inf) # @todo - determine real value.
+            object.__setattr__(self, "Zy", 2*single_angle.A*(self.s/2 + single_angle.x_bar))
         if self.rx is None:
             object.__setattr__(self, "rx", sqrt(self.Ix/self.A))
         if self.ry is None:
@@ -408,6 +407,9 @@ class ColdFormedChannel:
     num_facets: Optional[int] = None
 
     def __post_init__(self):
+        if self.w < 2*(self.ri+self.t):
+            raise ValueError('Channel width is not large enough for thickness and inside radius')
+        
         if self.ro is None:
             object.__setattr__(self, "ro", self.ri+self.t)       
         if self.num_facets is None:
@@ -456,6 +458,8 @@ class ColdFormedChannel:
             yo = -self.h + self.ro
             pts.append((xo + self.ri * cos(angle+pi), yo + self.ri * sin(angle+pi)))
         for angle in angles:
+            if self.w == 2*(self.ri+self.t) and angle == angles[0]:
+                continue
             xo = self.w / 2 - self.ro
             yo = -self.h + self.ro
             pts.append((xo + self.ri * cos(angle+3*pi/2), yo + self.ri * sin(angle+3*pi/2)))
@@ -466,6 +470,8 @@ class ColdFormedChannel:
             yo = -self.h + self.ro
             pts.append((xo + self.ro * cos(-angle), yo + self.ro * sin(-angle)))
         for angle in angles:
+            if self.w == 2*(self.ri+self.t) and angle == angles[0]:
+                continue
             xo = -self.w / 2 + self.ro
             yo = -self.h + self.ro
             pts.append((xo + self.ro * cos(-angle-pi/2), yo + self.ro * sin(angle-pi/2)))
