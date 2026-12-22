@@ -154,6 +154,9 @@ class Joist:
     def effective_depth(self):
         return self.depth - self.top_chord.y_bar - self.bottom_chord.y_bar
 
+    def design_length(self):
+        return self.span - 2*self.support_location
+
     # Centerline, members-only weight, excluding seats, clips, and weld metal
     def total_weight(self):
         self.build_joist_geometry()
